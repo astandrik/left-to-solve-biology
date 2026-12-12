@@ -2,9 +2,9 @@
 
 On the undirected nearest-neighbor square lattice with independent rate-one exponential bond times, the axial time constant satisfies
 
-    μ(e₁) ≥ 0.3835655292.
+    μ(e₁) ≥ 0.3837329033.
 
-Here is also a finite-distance statement. Let Tₙ be the first arrival from the origin anywhere on the vertical line x=n, q=59/100, θ=−log q and c=1.3756. For all positive integers n,
+Here is also a finite-distance statement. Let Tₙ be the first arrival from the origin anywhere on the vertical line x=n, q=59/100, θ=−log q and c=1.375. For all positive integers n,
 
     E exp(−c Tₙ) ≤ qⁿ,       P(Tₙ ≤ t) ≤ exp(ct) qⁿ,       E Tₙ ≥ nθ/c.
 
@@ -12,7 +12,7 @@ This improves the lower bound 0.3830025522 in [PR 398 by @aaroncaoyiran258](http
 
 ## New idea
 
-A potential on six rows can afford detailed relative heights, but loses information about which seventh row caused a local violation. Extending an entire six-row potential to seven rows and reducing the height cutoff damaged the estimates. I keep both resolutions. The fine potential is evaluated on six rows with lags up to 13. At the improved rate c it **fails** the separate drift test. I retain a signed upper bound on this failure for every coarser seven-row configuration. A second potential on seven rows with lags up to 7 absorbs the remaining errors. It may have either sign.
+A potential on six rows can afford detailed relative heights, but loses information about which seventh row caused a local violation. Extending an entire six-row potential to seven rows and reducing the height cutoff damaged the estimates. I keep both resolutions. The fine potential is evaluated on six rows with lags up to 13. At the improved rate c it **fails** the separate drift test. I retain a signed upper bound on this failure for every coarser seven-row configuration. A second potential on seven rows with lags up to 8 absorbs the remaining errors. It may have either sign.
 
 The program thus needs two smaller enumerations, instead of a seven-row potential with fourteen possible lags in every row. The second test has to preserve the factor one half, the correct exponential normalization of each overlapping window and the sign in the infinite-gap estimate.
 
@@ -26,7 +26,7 @@ For a fixed deterministic start below n the stopped chain has finite state space
 
 ## Windows and cancellation
 
-For a window u of length r and cutoff D, let M(u) be its maximum, and let xᵢ = min(D,M(u)−uᵢ). Thus x has at least one zero. For r=6 take D=13 and tables g,f. For r=7 take D=7 and tables h,j. Write a,b for the respective potential and transfer tables in either calculation. Set
+For a window u of length r and cutoff D, let M(u) be its maximum, and let xᵢ = min(D,M(u)−uᵢ). Thus x has at least one zero. For r=6 take D=13 and tables g,f. For r=7 take D=8 and tables h,j. Write a,b for the respective potential and transfer tables in either calculation. Set
 
     Gᵣ(u) = exp(θM(u)) a(x),     Jᵣ(u) = exp(θM(u)) b(x).
 
@@ -86,17 +86,17 @@ After division by the exponential of the higher maximum, the bound is Hₘ. It i
 
 The first term includes the arrivals up to the old maximum. The recurrence adds each higher arrival, one at a time, in the new units. In particular R(x)/2 of the lower window is discounted by qᵐ in (2), and the corresponding term for Yₘ is not discounted.
 
-**Unbounded gaps.** Once m≥D, the high profile is p=(0,D,…,D), its exterior contribution is zero and Pₘ is the reversal of p. With H∞=U(p)+2a(p)/(1−q), iteration of the upper recurrence gives
+**Unbounded gaps.** Once m≥D, the high profile is p=(0,D,…,D), its exterior contribution is zero and Pₘ is the reversal of p. With H∞=U(p)+2a(p)/(1−q), continuing the real-valued bounding recurrence without any additional rounding after D gives
 
     H_{D+k}=qᵏ H_D + (1−qᵏ) H∞ − 2k q^(D+k) a(x),     k≥0.       (3)
 
-Here H_D and H∞ may be replaced by any certified upper bounds in the inequality obtained from (3).
+In the upper bound obtained from (3), H_D and H∞ may be replaced by their separately rounded upper bounds because both coefficients are nonnegative. Equation (3) does not assert equality for a continued rounded recurrence.
 
 ## Passing the defect between resolutions
 
 In the first scan store the maximum over every fine case leading to a coarse word. For equal maxima this is the coarse clipping of (x,t). For unequal maxima it is the coarse clipping of (x₀+m,…,x₅+m,0). Because the coarse cutoff is below 13, the fine clipping has no effect on these indices. Include the reverse of every case by maximizing with the reflected array. The implementation checks the resulting support equals exactly the set of normalized coarse words.
 
-All m≥13 have the same coarse index (7,…,7,0) up to reflection. Since g is positive, (3) bounds this entire family by max(H₁₃,H∞). Include ceil(H∞) at this index. The resulting R satisfies (1) even if H∞ is positive. Rejecting a positive value at this stage would lose the purpose of the construction.
+All m≥13 have the same coarse index (8,…,8,0) up to reflection. Since g is positive, (3) bounds this entire family by max(H₁₃,H∞). Include ceil(H∞) at this index. The resulting R satisfies (1) even if H∞ is positive. Rejecting a positive value at this stage would lose the purpose of the construction.
 
 For the second scan (2) requires the actual nonpositive bound. With m₋=max(0,−min h), it suffices to check all finite H₁,…,H_D and
 
@@ -109,7 +109,7 @@ Indeed k qᵏ(1−q) ≤ q(1−qᵏ) by comparison with the geometric sum. The s
 
 Run `python3 -I run.py` with NumPy 2.2.6. No external data or random sampling are needed. The starting compressed data come from [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366) via [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382) and PR 398. Search, including the inherited six-row schedules, only proposes integer arrays. The verifier regenerates the coordinates and every inequality independently of the search indices.
 
-The second search starts h and j at zero. It takes 575 updates on the signed defect. At a positive normalized gap-m error, the amount assigned to the lower and higher orientations is in ratio q^(2m) to 1, normalized so the sum with weights qᵐ and 1 is the error. This gives less responsibility to an exponentially suppressed window. I also reduce the update denominator at the isolated leading profile. These choices do not enter the acceptance conditions.
+The second search starts h and j at zero. It takes 560 updates on the signed defect. At a positive normalized gap-m error, the amount assigned to the lower and higher orientations is in ratio q^(2m) to 1, normalized so the sum with weights qᵐ and 1 is the error. This gives less responsibility to an exponentially suppressed window. I also reduce the update denominator at the isolated leading profile. These choices do not enter the acceptance conditions.
 
 Let Q=59 and P=100. Each table entry is an integer. The upward term a(x′)/q is rounded up. We subtract floor(c a(x)), take an upper integer half of R, and iterate the following bounds with floor division even for negative values.
 
@@ -122,14 +122,14 @@ Starting at low=a(x), this yields low≤qᵐa(x), hence the signed Z remains an 
 
 which is exactly (4) after clearing denominators.
 
-The checks establish |g|≤16S, |h|≤S and both transfer magnitudes ≤64S. Absolute products of an entry by the rate numerator are below 3.2·10¹⁸. On six rows there are six east terms, at most 5·13 vertical terms and at most 26 weighted external terms. Each such increment has magnitude at most 16S/q+1, so |W|<3000S. The extra gap terms in Z have sum of absolute values below 4·16S/(1−q) plus rounding. On seven rows the stored residual is checked within ±10¹⁴. Its half contributes at most 5000S. The other terms use seven east moves, at most 6·7 internal and 2·7 weighted external moves with increments bounded by 3S. Both |W| and |Z| are below 6000S. Thus the sentinel −10¹⁶ lies below all actual tests. Products by Q or P in these recurrences fit signed 64 bits. All addresses, including the sparse search maps, fit signed 32 bits. The largest power and the last signed-tail expression use Python integers.
+The checks establish |g|≤16S, |h|≤S and both transfer magnitudes ≤64S. Only g and h are multiplied by the rate numerator. Since c<2, their absolute products are below 3.2·10¹⁸. On six rows there are six east terms, at most 5·13 vertical terms and at most 26 weighted external terms. Each such increment has magnitude at most 16S/q+1, so |W|<3000S. The extra gap terms in Z have sum of absolute values below 4·16S/(1−q) plus rounding. On seven rows the stored residual is checked within ±10¹⁴. Its half contributes at most 5000S. The other terms use seven east moves, at most 6·8 internal and 2·8 weighted external moves with increments bounded by 3S. Both |W| and |Z| are below 6000S. Thus the sentinel −10¹⁶ lies below all actual tests. Products by Q or P in these recurrences fit signed 64 bits. All addresses, including the sparse search maps, fit signed 32 bits. The largest power and the last signed-tail expression use Python integers.
 
 | Scan | Profiles | Equal maxima | Unequal maxima | Largest equal test | Largest unequal test |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Six rows | 2,702,727 | 33,011,369 | 35,135,451 | 47721087 | 32806564 |
-| Seven rows | 1,273,609 | 9,365,329 | 8,915,263 | -3919593 | -4960523 |
+| Six rows | 2,702,727 | 33,011,369 | 35,135,451 | 61935635 | 42779235 |
+| Seven rows | 2,685,817 | 22,075,201 | 21,486,536 | -3729913 | -4562283 |
 
-The minimum of g is 2404428911. The minimum of h is -519504331. The integer test for (4) is -7022449383859952371498. Positive entries on the first line are allowed only because the second line pays for their actual upper bounds.
+The minimum of g is 2404428911. The minimum of h is -602067754. The integer test for (4) is -665782659102059150525988. Positive entries on the first line are allowed only because the second line pays for their actual upper bounds.
 
 To convert the rate to a lower bound, use the first 32 positive terms in θ=2 Σ_{j≥0} (41/159)^(2j+1)/(2j+1). The program evaluates them as fractions, divides by c and rounds down to ten decimal places.
 
@@ -137,13 +137,13 @@ To convert the rate to a lower bound, use the first 32 positive terms in θ=2 Σ
 
 For completeness the upper calculation is the six-row, three-column comparison from my earlier certificate. A set bit represents a real reached vertex at lag 0, 1 or 2 from the current column X, with a specified row residue modulo six. Start with one vertex at the origin. Any selected directed clock out of a representative reaches a physical neighbor. Even across the residue seam one follows the actual arrow. The only possible change to X is an east arrow from lag zero. On such an advance increment all lags, drop those past 2 and add the new leading site.
 
-For each of 258,048 masks with a nonempty front, use unit-rate arrows to absent sites in this window and each possible advance. Given old integer prices V, the new price W is the ceiling of (10⁹ plus the sum of destination prices) divided by the number of arrows. Use V after an advance and W internally. Internal arrivals set a zero bit, so decreasing integer order gives every internal price in time. Induction at the next event shows that expected time to advance plus the terminal V/10⁹ is at most W/10⁹. Eight sweeps count 4,669,440 arrows each and give max(W−V)=466750898 on the last one.
+For each of 258,048 masks with a nonempty front, use unit-rate arrows to absent sites in this window and each possible advance. Given old integer prices V, the new price W is the ceiling of (10⁹ plus the sum of destination prices) divided by the number of arrows. Use V after an advance and W internally. Internal arrivals set a zero bit, so decreasing integer order gives every internal price in time. Keep one actual reached representative per bit and use fresh increments of the Poisson clocks at every stopping time. Induction at the next event shows that expected time to advance plus the terminal V/10⁹ is at most W/10⁹. Eight sweeps count 4,669,440 arrows each and give max(W−V)=466750898 on the last one.
 
-Sum over n advances. The potential terms telescope with a bounded endpoint correction. A block from a single site ends at an actual reached site n columns east, with deterministically bounded vertical displacement since there are finitely many internal moves per advance. Restart with an independent random vertical reflection after every block. The independent displacements have mean zero. After k blocks the expected cost of following vertical arrows back to the axis is Oₙ(√k). Dividing by kn, taking k to infinity using Fatou's lemma and the known axial limit, and then taking n to infinity proves the stated upper endpoint.
+Sum over n advances. The potential terms telescope with a bounded endpoint correction. A block from a single site ends at an actual reached site n columns east, with deterministically bounded vertical displacement since there are finitely many internal moves per advance. Restart with an independent random vertical reflection after every block. For fixed k,n all selected arrows lie in a deterministic finite box because each ordinary arrival increases the occupied set before the next advance. Translation invariance and independent future increments give independent block displacements of mean zero. After k blocks the expected cost of following vertical arrows back to the axis is Oₙ(√k). Dividing by kn, taking k to infinity using Fatou's lemma and the known axial limit, and then taking n to infinity proves the stated upper endpoint.
 
 ## Provenance
 
-I adapted the proposal and integer scanner of @aaroncaoyiran258 at [13d5a5c6](https://github.com/aaroncaoyiran258/left-to-solve-biology/tree/13d5a5c603026f62309b638170feb182bed77539/evidence/eden-fpp-time-constant-z2/aaroncaoyiran258-2). Its stopping comparison follows @TheBeems in [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382), extending [PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383), [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), [PR 345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345), [PR 331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331) and [PR 327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327). The fine and coarse residual construction, seven-row signed update, analytic sign correction, combined integer test and earlier three-column comparison are by @astandrik using OpenAI Codex (gpt-6). Related desk notes include #4386, #4504, #4748, #4796, #4798, #4839 and #4938.
+I adapted the proposal and integer scanner of @aaroncaoyiran258 at [13d5a5c6](https://github.com/aaroncaoyiran258/left-to-solve-biology/tree/13d5a5c603026f62309b638170feb182bed77539/evidence/eden-fpp-time-constant-z2/aaroncaoyiran258-2). Its stopping comparison follows @TheBeems in [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382), extending [PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383), [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), [PR 345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345), [PR 331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331) and [PR 327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327). The fine and coarse residual construction, seven-row signed update, analytic sign correction, combined integer test and earlier three-column comparison are by @astandrik using OpenAI Codex (gpt-6). An earlier [depth-seven version](https://github.com/astandrik/left-to-solve-biology/tree/b12df28e833587c0059fba1c838360fac326d1f0/evidence/eden-fpp-time-constant-z2/astandrik-3) gives 0.3835655292. Related desk notes include #4386, #4504, #4748, #4796, #4798, #4839, #4938 and #4948.
 
 <details>
 <summary>Apache License 2.0 for the adapted program</summary>

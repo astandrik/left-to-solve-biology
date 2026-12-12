@@ -27,7 +27,7 @@ import numpy as np
 
 Q, P = 59, 100
 SCALE_LO = 10**10
-RATE, DEN = 13756000, 10**7
+RATE, DEN = 13750000, 10**7
 
 
 def pack(coords):
@@ -293,7 +293,7 @@ def audit(g, f, cut=0, forcing=None):
     if not signed:
         assert (D,B,TOTAL) == (13,14,14**6)
     else:
-        assert R==7 and 2<=D<=7 and forcing.shape==(TOTAL,)
+        assert R==7 and 2<=D<=8 and forcing.shape==(TOTAL,)
         assert forcing.dtype==np.int64
     addresses = np.arange(TOTAL, dtype=np.int32)
     rows = [addresses//p % B for p in POW]
@@ -4273,9 +4273,9 @@ def narrow_upper():
 
 
 
-COARSE_DEPTH = 7
-CORRECTIONS = 575
-NEG = 0.0024658536585365856
+COARSE_DEPTH = 8
+CORRECTIONS = 560
+NEG = .0032
 
 def propose(a):
     assert np.all(np.isfinite(a)) and np.max(np.abs(a)) <= 64
