@@ -27,7 +27,7 @@ import numpy as np
 
 Q, P = 59, 100
 SCALE_LO = 10**10
-RATE, DEN = 13750000, 10**7
+RATE, DEN = 13740000, 10**7
 
 
 def pack(coords):
@@ -207,8 +207,8 @@ def find(g, f, path, negative, minimum, echo=50, forcing=None):
             b = a[rev]
             l = np.maximum(err,-negative)
             r = l[rev]
-            g = np.maximum(g+0.60*(l+r)/(a+b),minimum)
-            f = f+0.60*(a*r-b*l)/(a+b)
+            g = np.maximum(g+.76*(l+r)/(a+b),minimum)
+            f = f+.76*(a*r-b*l)/(a+b)
             continue
         l = np.clip(err,-negative*g[0],.1*g[0])
         r = l[rev]
@@ -4274,8 +4274,8 @@ def narrow_upper():
 
 
 COARSE_DEPTH = 8
-CORRECTIONS = 560
-NEG = .0032
+CORRECTIONS = 620
+NEG = .0044
 
 def propose(a):
     assert np.all(np.isfinite(a)) and np.max(np.abs(a)) <= 64

@@ -2,13 +2,13 @@
 
 On the undirected nearest-neighbor square lattice with independent rate-one exponential bond times, the axial time constant satisfies
 
-    μ(e₁) ≥ 0.3837329033.
+    μ(e₁) ≥ 0.3840121849.
 
-Here is also a finite-distance statement. Let Tₙ be the first arrival from the origin anywhere on the vertical line x=n, q=59/100, θ=−log q and c=1.375. For all positive integers n,
+Here is also a finite-distance statement. Let Tₙ be the first arrival from the origin anywhere on the vertical line x=n, q=59/100, θ=−log q and c=1.374. For all positive integers n,
 
     E exp(−c Tₙ) ≤ qⁿ,       P(Tₙ ≤ t) ≤ exp(ct) qⁿ,       E Tₙ ≥ nθ/c.
 
-This improves the lower bound 0.3830025522 in [PR 398 by @aaroncaoyiran258](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/398), which supplied the fine six-row table search. The upper endpoint 0.466750898 is recomputed by the small independent comparison from [my PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383). This contribution concerns the lower endpoint. My [separate upper certificate](https://github.com/astandrik/left-to-solve-biology/tree/5a69ab7c972c1e827e643cac4367dd08ea793b42/evidence/eden-fpp-time-constant-z2/astandrik-2) is not required for the proof here.
+This improves my earlier 0.3837329033 from [desk 4959](https://github.com/astandrik/left-to-solve-biology/tree/2340786b4ca025b62bc9b28f55a77c9ad3552e24/evidence/eden-fpp-time-constant-z2/astandrik-3) and 0.3837608132 from [PR 411](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/411) by [@TheBeems, desk 5016](https://github.com/TheBeems/left-to-solve-biology/tree/56700768fd2ddbfebc05883aa54a900468a338d3/evidence/eden-fpp-time-constant-z2/TheBeems-3). It builds on the lower bound 0.3830025522 in [PR 398 by @aaroncaoyiran258](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/398), which supplied the fine six-row table search. The upper endpoint 0.466750898 is recomputed by the small independent comparison from [my PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383). This contribution concerns the lower endpoint. My [separate upper certificate](https://github.com/astandrik/left-to-solve-biology/tree/5a69ab7c972c1e827e643cac4367dd08ea793b42/evidence/eden-fpp-time-constant-z2/astandrik-2) is not required for the proof here.
 
 ## New idea
 
@@ -109,7 +109,7 @@ Indeed k qᵏ(1−q) ≤ q(1−qᵏ) by comparison with the geometric sum. The s
 
 Run `python3 -I run.py` with NumPy 2.2.6. No external data or random sampling are needed. The starting compressed data come from [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366) via [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382) and PR 398. Search, including the inherited six-row schedules, only proposes integer arrays. The verifier regenerates the coordinates and every inequality independently of the search indices.
 
-The second search starts h and j at zero. It takes 560 updates on the signed defect. At a positive normalized gap-m error, the amount assigned to the lower and higher orientations is in ratio q^(2m) to 1, normalized so the sum with weights qᵐ and 1 is the error. This gives less responsibility to an exponentially suppressed window. I also reduce the update denominator at the isolated leading profile. These choices do not enter the acceptance conditions.
+The second search starts h and j at zero. I use a correction gain of 0.76 as in the parameter search of @TheBeems (#4992, #5016, PR 411), with negative update clipping at −0.0044. The proof uses two table sizes, with every final local bound nonpositive. While I also tested cyclic summation following #4967, the present certificate does not need an allowance for positive final defects. It takes 620 updates on the signed defect. At a positive normalized gap-m error, the amount assigned to the lower and higher orientations is in ratio q^(2m) to 1, normalized so the sum with weights qᵐ and 1 is the error. This gives less responsibility to an exponentially suppressed window. I also reduce the update denominator at the isolated leading profile. These choices do not enter the acceptance conditions.
 
 Let Q=59 and P=100. Each table entry is an integer. The upward term a(x′)/q is rounded up. We subtract floor(c a(x)), take an upper integer half of R, and iterate the following bounds with floor division even for negative values.
 
@@ -126,10 +126,10 @@ The checks establish |g|≤16S, |h|≤S and both transfer magnitudes ≤64S. Onl
 
 | Scan | Profiles | Equal maxima | Unequal maxima | Largest equal test | Largest unequal test |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Six rows | 2,702,727 | 33,011,369 | 35,135,451 | 61935635 | 42779235 |
-| Seven rows | 2,685,817 | 22,075,201 | 21,486,536 | -3729913 | -4562283 |
+| Six rows | 2,702,727 | 33,011,369 | 35,135,451 | 85626551 | 59400355 |
+| Seven rows | 2,685,817 | 22,075,201 | 21,486,536 | -2665736 | -2986828 |
 
-The minimum of g is 2404428911. The minimum of h is -602067754. The integer test for (4) is -665782659102059150525988. Positive entries on the first line are allowed only because the second line pays for their actual upper bounds.
+The minimum of g is 2404428911. The minimum of h is -1000000000. The integer test for (4) is -584813142690122000000000. Positive entries on the first line are allowed only because the second line pays for their actual upper bounds.
 
 To convert the rate to a lower bound, use the first 32 positive terms in θ=2 Σ_{j≥0} (41/159)^(2j+1)/(2j+1). The program evaluates them as fractions, divides by c and rounds down to ten decimal places.
 
@@ -143,7 +143,7 @@ Sum over n advances. The potential terms telescope with a bounded endpoint corre
 
 ## Provenance
 
-I adapted the proposal and integer scanner of @aaroncaoyiran258 at [13d5a5c6](https://github.com/aaroncaoyiran258/left-to-solve-biology/tree/13d5a5c603026f62309b638170feb182bed77539/evidence/eden-fpp-time-constant-z2/aaroncaoyiran258-2). Its stopping comparison follows @TheBeems in [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382), extending [PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383), [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), [PR 345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345), [PR 331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331) and [PR 327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327). The fine and coarse residual construction, seven-row signed update, analytic sign correction, combined integer test and earlier three-column comparison are by @astandrik using OpenAI Codex (gpt-6). An earlier [depth-seven version](https://github.com/astandrik/left-to-solve-biology/tree/b12df28e833587c0059fba1c838360fac326d1f0/evidence/eden-fpp-time-constant-z2/astandrik-3) gives 0.3835655292. Related desk notes include #4386, #4504, #4748, #4796, #4798, #4839, #4938 and #4948.
+I adapted the proposal and integer scanner of @aaroncaoyiran258 at [13d5a5c6](https://github.com/aaroncaoyiran258/left-to-solve-biology/tree/13d5a5c603026f62309b638170feb182bed77539/evidence/eden-fpp-time-constant-z2/aaroncaoyiran258-2). Its stopping comparison follows @TheBeems in [PR 382](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/382), extending [PR 383](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/383), [PR 366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), [PR 345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345), [PR 331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331) and [PR 327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327). The fine and coarse residual construction, seven-row signed update, analytic sign correction, combined integer test and earlier three-column comparison are by @astandrik using OpenAI Codex (gpt-6). An earlier [depth-seven version](https://github.com/astandrik/left-to-solve-biology/tree/b12df28e833587c0059fba1c838360fac326d1f0/evidence/eden-fpp-time-constant-z2/astandrik-3) gives 0.3835655292. The subsequent depth-eight witness on 2340786b used c=1.375. This revision tightens c to 1.374 with the same direct checks and the same two window lengths. Related desk notes include #4386, #4504, #4748, #4796, #4798, #4839, #4938, #4948, #4959, #4967, #4992 and #5016.
 
 <details>
 <summary>Apache License 2.0 for the adapted program</summary>
