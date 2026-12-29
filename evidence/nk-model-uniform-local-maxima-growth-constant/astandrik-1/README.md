@@ -2,9 +2,11 @@
 
 This computation treats the binary adjacent NK ring with independent, identically distributed entries in every table. A peak beats every one-bit neighbor. All logarithms are natural. The window size is $K+1$.
 
+**Normalization.** All interval widths refer to $\lambda=\lim_N\Pr(G_N)^{1/N}$ for the event $G_N$ that a specified word is a peak. The growth constant for the mean number of peaks is $2\lambda$. The distinction matters for the uniform case because doubling the endpoints also doubles the width.
+
 **Machine claim.** The last line of `python -I run.py` gives the Gaussian $K=1$ probability constant $\lambda$ in a rational interval of width $10^{-399}$. The program reconstructs the two endpoints. It never reads `claim.json`. This interval reproduces the one in [PR 488](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/488) and [PR 1194](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1194). We use the scaled Hermite factorization from [mrcoven94, revision a955c10](https://github.com/mrcoven94/left-to-solve-biology/blob/a955c10ef309a54bc2a6bf489cbdafe5f93bbace/evidence/nk-model-uniform-local-maxima-growth-constant/mrcoven94-2/README.md). We claim no precision improvement over those submissions.
 
-**Additional results.** The first line gives the uniform $K=2$ interval $[0.622435878617,0.622436484079]$ of width $0.000000605462$, and the quantities below. These extra fields are checked in the program and need mathematical review. The site comparator reads only the last line. Both main probability constants meet the requested numerical tolerance. No warm-up is claimed here.
+**Additional results.** The first line gives the uniform $K=2$ interval $[0.622435878617,0.622436484079]$ of width $0.000000605462$, and the quantities below. These extra fields are checked in the program and need mathematical review. The site comparator reads only the last line. Both main probability constants meet the requested numerical tolerance. The displayed uniform width is checked again after rounding both endpoints outwards to twelve decimal places. No warm-up is claimed here.
 
 Let $M_N$ count all peaks, $\alpha=\log(2\lambda)=\lim N^{-1}\log\mathbb E M_N$, and $\Lambda(s)=\lim N^{-1}\log\mathbb E M_N^s$. With $A_N=\{M_N\ge\mathbb E M_N\}$ put
 
@@ -18,10 +20,12 @@ The [accompanying analytic note](../../../notes/nk-model-uniform-local-maxima-gr
 | Model | Result |
 |---|---|
 | Gaussian $K=1$ | $\Lambda'(0)\in[0.1134587588,0.1134587631]$, $\alpha\in[0.132359285806603,0.132359285806604]$, $\Lambda'(1)\in[0.150565,0.150567]$ |
-| Gaussian $K=1$ | $I\in[0.0046521057,0.0046521090]$, $O_N\le7e^{-0.0046521057N}$ for $N\ge3$ |
-| Uniform $K=2$ | $\alpha-\Lambda'(0)>0.002020$, $O_N\le4e^{-0.000354N}$ for $N\ge14$ |
+| Gaussian $K=1$ | $I\in[0.0046521057,0.0046521090]$, $O_N\le1.55e^{-0.004652105773N}$ for $N\ge3$ |
+| Uniform $K=2$ | $\alpha-\Lambda'(0)>0.002020$, $O_N\le1.32625e^{-0.0003545708929N}$ for $N\ge14$ |
 
 Here $\Lambda'(0)$ is the ordinary logarithmic count per site. The count law under the weight $M_N/\mathbb E M_N$ is also its law conditional on one specified genotype being a peak, by bitwise translation symmetry. Its logarithmic count per site is $\Lambda'(1)$. See [Durrett and Limic (2003), p. 1716 and section 7](https://sites.math.duke.edu/~rtd/reprints/paper127.pdf#page=4) for the size bias and the original central limit theorem. The finite inequalities and rates address the difference between the two laws.
+
+**Reading the output.** The two JSON lines retain the earlier format and the original, looser diagnostic prefactors. The improved finite bounds are additional assertions in `two_end_bound` and `short_tilt_bound`. Both run on every successful invocation. They use the actual integer test vectors and rational transfer bounds. The Gaussian shooting lengths are 358 and 23 per parity.
 
 ## 1. Gaussian probability constant
 
@@ -73,14 +77,40 @@ $$
 
 Indeed $y_0=0$ would give the zero vector. Conversely the last equality recovers the defining sums. Newton iteration supplies only trial points. `shoot` verifies opposite strict signs of $2y_m-x_m$ for two rational $q>1/2$ by directed integer arithmetic and guards the signs of factors. There is an eigenvalue between the trials by continuity.
 
-The squared Hilbert–Schmidt norm is at most $1/2$ since $\Phi^2\le\Phi$ and its expectation is $1/2$. At $t=0$ it is $1/3$ by the probability integral transform. Thus at most one eigenvalue can have modulus greater than $1/2$, also in the compression. With $a=\sum_{i\ge m}A_i$, the discarded squared norm equals
+Let $P$ keep the first $m$ functions of each parity, $q_m$ be the largest eigenvalue of $PTP$, and $\lambda_t$ that of $T$. The sign tests put $q_m>1/2$. The Hilbert-Schmidt norm squared of $T$ is at most $1/2$ since $\Phi^2\le\Phi$ and the mean of this cdf is $1/2$. At $t=0$ the value is $1/3$ by the probability integral transform. Compression cannot increase this norm, so the isolated eigenvalue in the shooting bracket is the largest one.
+
+**Quadratic truncation bound.** Put $\delta=\|T-PTP\|_{\rm HS}$. For any unit vector $f$ let $a=\|Pf\|^2$. The difference operator is orthogonal in Hilbert-Schmidt inner product to $(Pf)\otimes(Pf)$. Since $\|f\otimes f-(Pf)\otimes(Pf)\|_{\rm HS}^2=1-a^2$,
 
 $$
- \frac{1-(1-a)^2}{4}+2\sum_{j\ge m} C_j\sum_{i\le j}A_i
- \le a/2+2\sum_{j\ge m}C_j <4(0.27)^{2m}.
+\langle Tf,f\rangle\le q_m a+\delta\sqrt{1-a^2}\le \sqrt{q_m^2+\delta^2}.
 $$
 
-Use $\sum A_i=1$, $r<0.27$ and the ratios above. The largest eigenvalue changes by at most $2(0.27)^m$. The resulting full lower endpoint exceeds $1/2$. The pairs $(m,\text{decimal scale exponent})$ are $(745,440)$ for the claim and $(65,52)$ for the auxiliary tilt. The Machin identity and alternating partial sums enclose $\pi$ and integer square roots are directed outwards.
+Rayleigh monotonicity gives $q_m\le\lambda_t$, so
+$0\le\lambda_t-q_m\le\delta^2/(\lambda_t+q_m)\le\delta^2$.
+In particular only the upper endpoint needs inflation. With $a_m=\sum_{i\ge m} A_i$, the parity blocks give
+
+$$
+ \delta^2=\frac{1-(1-a_m)^2}{4}
+ +2\sum_{j\ge m}C_j\sum_{i\le j} A_i
+ \le \frac{a_m}2+2\sum_{j\ge m} C_j.
+$$
+
+Both consecutive weight ratios are at most $z\sqrt{(i+1)/(i+2)}$, since
+$(2i+2)^2/(2i+3)^2\le (i+1)/(i+2)$ and the other ratio is smaller after removing $z$. Hence $A_i\le A_0 z^i/\sqrt{i+1}$ and likewise for $C_i$. Summing the tails gives
+
+$$
+ \delta^2\le \frac{(1/2+r/\pi)r^{2m}}{\sqrt{1-r^2}\sqrt{m+1}}
+ <\frac{59\,\bar r^{2m}}{96\sqrt{m+1}}.
+$$
+
+Here $r<\bar r<0.27$, $\sqrt{1-r^2}>0.96$ and $\pi>3$. The two strict comparisons with $\bar r$ and the tail allowances are made by squaring positive quantities in `spectral_tail`.
+
+| Tilt $t$ | $\bar r$ | $m$ per parity | Decimal scale exponent | Half-width of shooting bracket and upper tail allowance |
+|---|---:|---:|---:|---:|
+| 0 | $26795/100000$ | 358 | 440 | $10^{-411}$ |
+| $3/100$ | $1/4$ | 23 | 52 | $10^{-28}$ |
+
+The Machin identity and alternating sums enclose $\pi$, and integer square roots are rounded outwards. We enclose the compressed eigenvalue by $[L,R]$ and return $[L,R+\text{allowance}]$ before outward decimal rounding. The final width is checked independently of Newton's accuracy.
 
 Let $\lambda_t$ denote the top eigenvalue. The sum of absolute $N$th powers of the other eigenvalues is bounded by the $N/2$ power of the sum of their squares. The checked bounds on that sum are $(0.16\lambda_0)^2$ at zero tilt and $(0.75\lambda_t)^2$ at $t=0.03$. This identifies the growth constant and yields $\mathbb E M_N\ge e^{N\alpha}(1-0.16^N)$.
 
@@ -105,7 +135,7 @@ $$
 
 The first inequality identifies the endpoints and drops one comparison. For the second group by the four bits $0,1,n,n+1$. Given all middle tables, a group size increases with the active endpoint values and decreases with the competitors. Requiring each endpoint table to prefer its outer bit at its specified inner neighbor has probability $1/4$ and is positively correlated with the powered group count, by the product covariance inequality after reversing the competitors. An independent closing table prefers the prescribed pair against both flips with probability $1/3$. Every assignment of that group is then a ring peak. For the 16 groups use $(\sum t_i)^s\le16^{(s-1)_+}\sum t_i^s$. Hence their common exponential rate is $\Lambda(s)$.
 
-On the path flip spin signs successively to make all bonds positive. Given the original signs the changed fields retain their independent symmetric laws. A ring can retain a minus sign at the seam. There the rules act on neighbors multiplied by their respective bond signs.
+On the path, flip spin signs successively to make all bonds positive. Given the original signs the changed fields retain their independent symmetric laws. A ring can retain a minus sign at the seam. There the rules act on neighbors multiplied by their respective bond signs.
 
 Use $x,y$ for successive magnitudes of bonds, each with density $w(x)=\sqrt{2/\pi}e^{-x^2/2}$ on $x\ge0$. Set $E(x)=\operatorname{erf}(x/2)$. Splitting the independent field at $\pm(x+y),\pm|x-y|$ gives six rules. For state $i=(a,b,c,d)$ count partial assignments by the pair (previous spin, current spin) in row order with minus first. Write $X=a+c$, $Y=b+d$, $Z=a+d$. Summing the previous spin gives the transitions below.
 
@@ -118,7 +148,7 @@ Use $x,y$ for successive magnitudes of bonds, each with density $w(x)=\sqrt{2/\p
 | Forced minus | $(1-E(x+y))/2$ | $(X,X,0,0)$ |
 | Forced plus | Same as forced minus | $(0,0,Y,Y)$ |
 
-From either initial state $f_-=(1,1,0,0), f_+=(0,0,1,1)$ the three sums stay positive and $b\le a,c\le d$. Starting with $f_-+f_+$ gives $Z_n\le W_n\le2 Z_n$ for the terminal diagonal sum. The two initial counts enter linearly before taking powers.
+From either initial state $f_-=(1,1,0,0), f_+=(0,0,1,1)$ the three sums stay positive and $b\le a,c\le d$. Starting with $f_-+f_+$ gives $Z_n\le W_n\le2 Z_n$ for the terminal diagonal sum. The two initial counts enter linearly before taking powers. Here $Z_n$ refers only to a terminal path sum. The notation $Z_N(z)$ in the analytic note denotes a moment of the ring count.
 
 ### A finite comparison of directions
 
@@ -133,7 +163,7 @@ $$
 With $X=H(x)/Z(x),Y=H(y)/Z(y)$ we must compare the function at the mean with the mean of functions.
 
 * For the ordinary log, let $R$ be the maximum of $x_i/y_i$ divided by the minimum on the support. The ratio of the larger of $X,Y$ to the smaller is at most $R$. Divide by the smaller. The Jensen loss is between zero and $(R-1)^2/8$ by the second derivative bound one for log on $[1,\infty)$ and the variance bound $(R-1)^2/4$.
-* For a power $s$ let $d$ be the maximum absolute log coordinate ratio of the normalized vectors. Write $F(t)=\log(pX^t+(1-p)Y^t)$. Then $F(0)=0$, $0\le F''(t)\le d^2/4$. The required log correction $sF(1)-F(s)$ is between zero and $s(1-s)d^2/8$ by interpolation with remainder. The order reverses above one. Scale the base log reward by $s$ in both cases for the powered calculation.
+* For a power $s$ let $d$ be the maximum absolute log coordinate ratio of the normalized vectors. Write $F(t)=\log(pX^t+(1-p)Y^t)$. Then $F(0)=0$, $0\le F''(t)\le d^2/4$. The required log correction $sF(1)-F(s)$ is between zero and $s(1-s)d^2/8$ by interpolation with remainder. The order reverses above one, with absolute bound $s(s-1)d^2/8$. Scale the base log reward by $s$ in both cases for the powered calculation.
 
 In detail, for each fixed exact suffix and rule $c$, with $g^\pm_{ijc}$ the multipliers including the routing probabilities,
 
@@ -183,6 +213,59 @@ $$
 At $s=0.495272$ the prefactor is below 7 and the rate above $0.0046521057$. The first line includes `central_upper_test`. Divide `minimum` and `maximum` by `scale` for the two extrema. `upper_multiplier` gives the exact rational $U$.
 
 For $f(s)=s\alpha-\Lambda(s)$, `crossover` encloses $f$ at this center and at offsets $\pm1/4000$. It verifies that the middle lower endpoint exceeds both outer upper endpoints. Concavity places the maximizer inside, and the maximum is at most twice the middle upper endpoint minus the smaller outer lower endpoint by extending the opposite secant. The upper pressure bounds at $1\pm h$, $h=11/10^6$, give the interval for $\Lambda'(1)$ between $(\alpha_- -\Lambda^+(1-h))/h$ and $(\Lambda^+(1+h)-\alpha_-)/h$. Every exponent is an exact rational. An input guard rejects floats since even exactly representable dyadic inputs can lose low bits on multiplication by scaled logs.
+
+### A two-end bound for the Gaussian ring
+
+The preceding factor below 7 stays in the diagnostic output for comparison. The following estimate uses the same test at $s=0.495272$.
+
+Keep spin 0 unchanged. Transform the others successively to make the first $N-1$ bonds positive. The remaining sign $\eta$ is the product of all bond signs. Replace spin 0 at the right end by a new spin $u_N$. With positive bonds, test only sites $1,\ldots,N-1$, leaving both endpoints free. Write $x=|J_0|$, $y=|J_{N-1}|$ and $\mathcal D$ for all magnitudes and transformed interior fields. These fields have the same iid law for every choice of the original signs. Hence $\eta$ is fair and independent of $\mathcal D$ and the omitted field $H_0\sim N(0,2)$.
+
+Of the $W$ admissible paths let $Z_L$ count those with $u_0=u_1$, and $Z_R$ those with $u_{N-1}=u_N$. Changing a disagreeing endpoint to agree helps its sole interior comparison. This gives an injection, so $W/2\le Z_L,Z_R\le W$. In particular both counts are positive. Put
+
+$$
+ A=\Phi((x+y)/\sqrt2),\quad B=\Phi((x-y)/\sqrt2),\quad
+ d_L=A+B-1,\qquad d_R=A-B .
+$$
+
+For each path, $u_N=\eta u_0$ has probability $1/2$. Conditional on this equality the probability for the omitted field is $\Phi((xu_0u_1+yu_Nu_{N-1})/\sqrt2)$. The four values for double disagreement, left agreement only, right agreement only and double agreement are $1-A,B,1-B,A$. Summing gives
+
+$$
+ V=2\mathbb E[M_N\mid\mathcal D]=(1-A)W+d_L Z_L+d_R Z_R .
+$$
+
+Suppose $Z_L\ge Z_R$ and write $t=Z_L/Z_R\in[1,2]$. Then $V\le Z_R[1+d_L(t-1)]$. For $0\le d\le1$ the maximum of
+$[1+d(t-1)]^s-(1+t^s)/2$ over $1\le t\le2$ occurs at an endpoint. Its derivative has the sign of $d[t/(1+d(t-1))]^{1-s}-1/2$, a nondecreasing expression. Write $g(d)=((1+d)^s-(1+2^s)/2)_+$. Including the reversed case and using conditional concavity,
+
+$$
+ 2^s\mathbb E[M_N^s\mid\mathcal D]\le V^s
+ \le (1/2+g(d_L)) Z_R^s+(1/2+g(d_R)) Z_L^s .
+$$
+
+The opposite ends in this formula matter. Conditional on every interior datum except $y$, $Z_R$ is nondecreasing in $y$ since the last test on an agreeing word gains $+y$. In contrast $d_L$ is nonincreasing in $y$ by the even, unimodal normal density. Thus the conditional covariance of $g(d_L)$ with $Z_R^s$ is nonpositive, by differencing two independent copies of $y$. Reverse the path for the other term. With $G(x)=\mathbb E_y g(d_L)$ we get
+
+$$
+ 2^s\mathbb E M_N^s\le\mathbb E_x[(1+2G(x))\mathbb E(Z_R^s\mid x)].
+$$
+
+For independent standard normals $X,Y$, the cdf values at $(X+Y)/\sqrt2,(X-Y)/\sqrt2$ are independent uniforms. Their sum minus one is even in $Y$ and odd in $X$, and is nonnegative for $X\ge0$. Thus $d_L$ has the law of the absolute value of the sum of two independent uniforms minus one. In particular $\Pr(1+d_L>z)=(2-z)^2$ on $[1,2]$.
+
+Set $a=291/200$. The inequalities $2^{99}>(1409/1000)^{200}$ and $a^{62}<(2409/2000)^{125}$, with $99/200<s<62/125$, imply $a^s<(1+2^s)/2$. The convex function $s z^{s-1}$ on $[a,2]$ lies below the secant with endpoint heights $0.411,0.351$, since $s z^{s-1}\le s/\sqrt z$. Integrating this linear upper bound,
+
+$$
+ \mathbb E g(d_L)\le \int_a^2 s z^{s-1}(2-z)^2\,dz
+ \le \frac{(3\cdot0.411+0.351)(2-a)^3}{12}=\gamma=0.0213679785 .
+$$
+
+The direction $v=(1,1,1,1)$ occurs by copying right and then left from $f_-$. Its initial diagonal sum is two. The backward bound above gives
+$\mathbb E(Z_R^s\mid x)\le 2^s U^{N-1}h(v,x)/h_{\min}$.
+Since $1+2G(x)\le2^s<2$, the tail outside $[0,8]$ contributes at most $16\tau$. For $N\ge6$,
+
+$$
+ O_N\le \frac{h_{\max}(1+2\gamma)+16\tau}{U h_{\min}(1-0.16^6)}
+ e^{-N(s\alpha-\log U)} .
+$$
+
+`two_end_bound` checks the coefficient below $1.55$ and the rate above $c=0.004652105773$ by directed arithmetic using the actual witness. The comparison uses the unrounded rational upper multiplier and a directed lower bound for the Gaussian log mean. For the supplied single-core ARM64 witness the margin over the stated rate is only about $4.96\cdot10^{-15}$. The printed pressure alone does not have enough digits to justify the strict comparison. For $3\le N\le5$, $1.55(1-5c)>1$ suffices. Thus $O_N\le 1.55e^{-cN}$ for every $N\ge3$.
 
 ### Numerical error budget for both Gaussian count comparisons
 
@@ -256,8 +339,43 @@ $$
 
 Their sum bounds $O_N$ by the smaller-density rule, giving $4e^{-0.000354 N}$.
 
+### A shorter change of measure
+
+Let $L_i=1-\theta S_i$, $L_*=\prod_{i=0}^{N-3}L_i$, $T=M_N/\mathbb E M_N$. With $G$ the event that a specified word is a peak, translation symmetry gives $\mathbb E[L_*T]=\mathbb E[L_*\mathbf1_G]/P_N$. The numerator increases when comparisons 0 and 1 are omitted. The remaining $N-2$ comparisons finish the densities of precisely tables $0,\ldots,N-3$. Omitted marks at the start are integrated under the original product law. The two unfinished tables now have density one, so the resulting integral is $q_{\theta,N-2}$. Thus
+
+$$
+ \mathbb E[L_*T]\le C_*(u/\ell_0)^N,\qquad
+ C_*=\frac{q_{\theta,12}\ell_0^{12}}{q_{0,12}u^{14}}
+ =C_{\rm full}(14/15)^2
+$$
+
+where $C_{\rm full}$ denotes the full-density ratio prefactor of the preceding calculation. Let $r=21/50$, $s=r/(1+r)=21/71$, $m=\mathbb E L_i^{-r}$. By Hölder applied to $(L_*T)^s L_*^{-s}$,
+
+$$
+ O_N\le\mathbb E T^s\le C_*^s(u/\ell_0)^{Ns} m^{(N-2)(1-s)}.
+$$
+
+Write $r_0,r_1$ for the computed lower bounds on $ra-\log m$ and $\log(\ell_0/u)-a$ at $a=0.003505$. The positive exponent $N-2$ allows $\log m\le k=ra-r_0$ to be applied to the entire power. Since $s=(1-s)r$, the threshold cancels and
+
+$$
+ O_N\le C_*^{21/71} e^{-100k/71}
+ \exp[-N(50r_0+21r_1)/71]
+ \le 1.32625 e^{-0.0003545708929N}
+ \qquad(N\ge14).
+$$
+
+`short_tilt_bound` raises the prefactor comparison to power 71 and lower bounds $\exp(100k)$ by its degree-eight Taylor polynomial at zero. All summands are nonnegative.
+
+### Computational invariants
+
+The public arithmetic uses four signed limb products, with the two integer floors after the entire inner product is accumulated. Tiling by 256 rows leaves this sum intact. In the forward comparison each of four distinct images is held in turn and weights are rounded separately before accumulation by edge. The two equal kernels share the same image. All direction pools preserve the original enumeration and supports.
+
+In the backward comparison the floating-point trial uses the full matrix dimensions. Within a source the first, second and subsequent edges are processed in their original order. Across different sources each pass writes distinct locations. For the exact products only the destination rows read by the group are needed. Repeated destinations use an inverse index. A nonnegative integer trial of maximum entry $H$ and a matrix with maximum absolute column sum $D$ satisfy $|\sum_k t_{ik}a_{kj}|\le HD$. If $HD\le S^2$, every omitted result after division by $S$ and flooring is in $[-S,S]$. Otherwise the program computes and checks all the original rows. The forced group reads only the two reset states.
+
+These changes address runtime and peak allocation. The bounds follow from the checked integer witnesses. No bitwise reproducibility of floating-point trial generation is assumed across different processors or BLAS implementations.
+
 ## Reproduction and scope
 
-Use Python 3.12 with NumPy 2.2.6 as in the site image. Assertions must be active. The file takes no arguments, uses no network, and reads no data. Different floating-point trial vectors may yield slightly different residuals. The asserted outer enclosures are fixed. The calculation uses both a mathematical proof and executable arithmetic. No Lean verification or human review is implied.
+Use Python 3.12 with NumPy 2.2.6 as in the site image. In a direct invocation the program defaults to one OpenBLAS thread when no thread count has been set. Assertions must be active. The file takes no arguments, uses no network, and reads no data. Different floating-point trial vectors may yield slightly different residuals. The asserted outer enclosures are fixed. The diagnostic JSON summarizes the Gaussian count witnesses. Checking the componentwise inequalities requires either regenerating the integer trial arrays or reading them from a separate archive. The main program regenerates them. Both probability constants admit independent checks without these count arrays. The two growth bounds, the fluctuation estimates and the analytic local limit have different verification requirements. The calculation uses both a mathematical proof and executable arithmetic. No Lean verification or human review is implied.
 
-This AI-assisted work used Codex and separate OpenResearch sessions for derivation, implementation and review. Specific antecedents include [Durrett and Limic](https://doi.org/10.1214/aop/1068646364), [Hwang et al.](https://doi.org/10.1007/s10955-018-1979-z) and the public Gaussian certificate linked above. For existing high-precision work on the uniform constant see [PR 842](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/842) and [PR 1211](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1211).
+An independent AI review suggested a strict dual gap in the analytic note. This AI-assisted work used Codex and separate OpenResearch sessions for derivation, implementation and review. The companion [preprint on growing interaction ranges](https://doi.org/10.83249/14g9-5p56) concerns a different scaling question. None of its results is needed to run this certificate. Specific antecedents include [Durrett and Limic](https://doi.org/10.1214/aop/1068646364), [Hwang et al.](https://doi.org/10.1007/s10955-018-1979-z) and the public Gaussian certificate linked above. For existing high-precision work on the uniform constant see [PR 842](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/842) and [PR 1211](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1211).

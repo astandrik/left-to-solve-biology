@@ -1,6 +1,7 @@
 """Adjacent NK rings. Exact enclosures, pressure and finite-size bounds.
 The final line addresses the Gaussian K=1 probability constant.
-The preceding line gives the additional theorems certified by this run.
+The preceding line preserves the original diagnostic quantities.
+The stronger finite bounds are checked by assertions, see README.md.
 The mathematical reductions and error budget are in README.md.
 """
 import json
@@ -8,6 +9,11 @@ from fractions import Fraction as Q
 from functools import lru_cache, cache
 from itertools import product
 from math import comb, factorial, gcd, isqrt
+
+# The official sandbox grants one CPU even when it exposes many cores.
+if __name__ == "__main__":
+    import os
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np
 
@@ -205,11 +211,15 @@ def construct(cap):
             if v not in ix and max(v)<=cap:
                 ix[v]=len(states)
                 states.append(v)
+    pools={}
+    for s in states:
+        pools.setdefault(support(s),[]).append(s)
+
     @lru_cache(None)
     def project(v):
         if v in ix:
             return [(ix[v],Q(1))],Q(0),Q(0)
-        pool=[s for s in states if support(s)==support(v)]
+        pool=pools[support(v)]
         best=Q(10**6)
         for x in pool:
             y=tuple(a-b for a,b in zip(v,x))
@@ -267,7 +277,8 @@ def propose(maps, routes):
     p=source.copy()
     for _ in range(105):
         v=source.copy()
-        for values,(ii,jj,weights) in zip((p@L,p@R,p@A,p@A),dst):
+        both=p@A
+        for values,(ii,jj,weights) in zip((p@L,p@R,both,both),dst):
             np.add.at(v,jj,values[ii]*weights[:,None])
         p=v
     assert np.all(np.isfinite(p)) and np.max(np.abs(p)) < 1
@@ -282,15 +293,23 @@ def dot_fixed(a,b):
     # Four exact signed products. Inner length <=208, limbs <=2^27.
     check_array(a,S)
     check_array(b,S)
-    assert a.shape[1]==b.shape[0]<=208
+    assert a.ndim==b.ndim==2 and a.shape[1]==b.shape[0]<=208
     radix=1<<(PREC//2)
     assert radix**2==S and (2*a.shape[1]+1)*S<2**63
     ah,al=divmod(a,radix)
     bh,bl=divmod(b,radix)
-    high=ah@bh
-    mid=ah@bl+al@bh
-    low=al@bl
-    return high+(mid+low//radix)//radix
+    # Row blocks bound the live buffers. Sum over the entire inner
+    # dimension before either floor, including for negative inputs.
+    def dot(x,y):
+        return np.einsum("ik,kj->ij",x,y,optimize=False)
+    out=np.empty((a.shape[0],b.shape[1]),dtype=np.int64)
+    for start in range(0,len(a),256):
+        rows=slice(start,start+256)
+        high=dot(ah[rows],bh)
+        mid=dot(ah[rows],bl)+dot(al[rows],bh)
+        low=dot(al[rows],bl)
+        out[rows]=high+(mid+low//radix)//radix
+    return out
 
 
 def colnorm(a):
@@ -307,19 +326,30 @@ def transition_certificate(trial,maps,elev,moments,routes,rewards):
     assert colnorm(trial)<=2*S
     elevated=dot_fixed(trial.reshape(-1,DEG+1),elev).reshape(n,-1)
     assert colnorm(elevated)<=3*S
-    images=[dot_fixed(trial,b) for b in maps]
     forced=dot_fixed(np.full((1,trial.shape[1]),S,dtype=np.int64),maps[-1])[0]
     check_array(forced,S)
-    for b in images:
-        assert colnorm(b)<=3*S
-        check_array(b,S)
+    # Route one exact image at a time. The integer rewards and masses
+    # are added exactly. Round each edge separately.
     new=np.zeros_like(elevated)
     new[0]=new[1]=forced
-    for c,b in enumerate([images[0],images[1],images[2],images[2]]):
-        for i,row in enumerate(routes):
-            for j,weight in row[c]:
-                assert 0<weight.numerator<=weight.denominator<=100
-                new[j]+=(b[i]*weight.numerator)//weight.denominator
+    assert len(moments)==752 and all(0<=z<=S for z in moments)
+    lower=upper=mass=0
+    for kernel,cols in zip(maps,((0,),(1,),(2,3),(4,5)),strict=True):
+        image=dot_fixed(trial,kernel)
+        assert colnorm(image)<=3*S
+        check_array(image,S)
+        for i,row in enumerate(image):
+            value=sum(x*y for x,y in zip(row.tolist(),moments,strict=True))
+            for c in cols:
+                mass+=value
+                a,h=rewards[i][c]
+                lower+=min(a*value,h*value)
+                upper+=max(a*value,h*value)
+                if c<4:
+                    for j,weight in routes[i][c]:
+                        assert 0<weight.numerator<=weight.denominator<=100
+                        new[j]+=(row*weight.numerator)//weight.denominator
+        del row,image
     # L1 defect in the stationary equation on [0,8].
     residual=Q(colnorm(new-elevated),S)
     eps=Q(1,10**15)  # both scalar Taylor approximation errors
@@ -329,17 +359,6 @@ def transition_certificate(trial,maps,elev,moments,routes,rewards):
     assert sum(Q(32**k,factorial(k)) for k in range(85))>Q(1,8*tail)
     state_error=6*(defect+tail)
 
-    # Integrate the six joint edge masses in arbitrary-precision integers.
-    # The stored integration vector uses floors at scale S.
-    assert len(moments)==752 and all(0<=z<=S for z in moments)
-    lower=upper=mass=0
-    for c,b in enumerate([*images[:3],images[2],images[3],images[3]]):
-        for i,row in enumerate(b.tolist()):
-            value=sum(x*y for x,y in zip(row,moments,strict=True))
-            mass+=value
-            a,h=rewards[i][c]
-            lower+=min(a*value,h*value)
-            upper+=max(a*value,h*value)
     joint_error=state_error+2*tail+6*(table+24*eps+Q(3*752,S))
     assert abs(Q(mass,S*S)-1)<=joint_error
     return (Q(lower,S**3)-8*joint_error, Q(upper,S**3)+8*joint_error), residual,joint_error
@@ -426,14 +445,40 @@ def moment_edges(p,upper,routes,rewards):
     return out
 
 
+def referenced_rows(indices,n):
+    """Return destination rows once, with an inverse for the original edge order."""
+    assert indices.ndim==1 and indices.min()>=0 and indices.max()<n
+    used,lookup=np.unique(indices,return_inverse=True)
+    assert np.array_equal(used[lookup],indices)
+    return used,lookup
+
+
 def power_trial(maps,groups,n):
     h=np.full((n,208),0.5)
-    weights=[(i,j,g[:,None].astype(float)/S) for i,j,g in groups]
+    plans=[]
+    for src,dst,w in groups:
+        # Each group stores edges in source order. Process the first
+        # edge of every source, then the second, etc. Keep addition order.
+        starts=np.searchsorted(src,np.arange(n+1))
+        assert starts[0]==0 and starts[-1]==len(src)==len(dst)==len(w)
+        counts=np.diff(starts)
+        assert np.all((1<=counts)&(counts<=4))
+        entries=[]
+        for k in range(int(counts.max())):
+            idx=np.flatnonzero(counts>k)
+            which=starts[idx]+k
+            assert np.array_equal(src[which],idx)
+            out=slice(None) if len(idx)==n else idx
+            entries.append((out,dst[which],w[which,None].astype(float)/S))
+        plans.append(entries)
     for _ in range(56):
         y=np.zeros_like(h)
-        for k,(b,(i,j,g)) in enumerate(zip(maps,weights)):
-            products=(h[:2] if k==3 else h)@b
-            np.add.at(y,i,products[j]*g)
+        # Preserve the original BLAS product dimensions. Changing the
+        # number of rows can change float rounding on another backend.
+        for k,(b,entries) in enumerate(zip(maps,plans,strict=True)):
+            values=(h[:2] if k==3 else h)@b
+            for i,j,w in entries:
+                y[i]+=values[j]*w
         rate=y.max()*2
         h=y/rate
     assert 0.001<h.min()<=h.max()<1 and 0.5<rate<2
@@ -463,13 +508,21 @@ def backward_enclosure(maps,elev,weights,n,proposal):
     check_array(lift,S)
     rhs=hadamard_fixed(lift,rat)
     lhs=np.zeros_like(lift)
+    peak=int(t.max())
     for k,(j,(a,b,g)) in enumerate(zip((1,0,2,3),weights,strict=True)):
-        dest=dot_fixed(t[:2] if k==3 else t,maps[j])
+        # Keep all edges, including repeated targets. Also bound the
+        # rows not read by this group, or check the full product.
+        used,lookup=referenced_rows(b,2 if k==3 else n)
+        if peak*colnorm(maps[j])<=S*S:
+            dest=dot_fixed(t[used],maps[j])
+        else:
+            dest=dot_fixed(t[:2] if k==3 else t,maps[j])
+            lookup=b
         check_array(dest,S)
         # At most two directions per rule, and six rules.
         for u in range(0,len(a),256):
             r=slice(u,u+256)
-            np.add.at(lhs,a[r],hadamard_fixed(dest[b[r]],g[r,None]))
+            np.add.at(lhs,a[r],hadamard_fixed(dest[lookup[r]],g[r,None]))
     size=int(np.max(np.abs(lhs-rhs)))
     eps=Q(1,10**15)
     tail=2*eps
@@ -566,7 +619,21 @@ def shoot(weights,D,v):
     return 2*yl-xu,2*yu-xl
 
 
+def spectral_tail(t, length, allowance):
+    # Rayleigh bound with the squared discarded Hilbert-Schmidt norm.
+    # Avoid rounding the square root in the coefficient envelope.
+    assert type(t) is Q and Q(0) <= t < Q(1, 2)
+    assert type(length) is int and length > 0
+    assert type(allowance) is Q and allowance > 0
+    r = Q(1, 4) if t == Q(3, 100) else Q(26795, 100000)
+    b2 = (1-2*t)/(1+2*t)
+    assert 1 + 2*b2 < ((1+r)/(1-r))**2
+    assert r < Q(27, 100) and 1-r*r > Q(96, 100)**2
+    assert (Q(59, 96)*r**(2*length))**2 < (length+1)*allowance**2
+
+
 def gaussian_bound(t, places, length, precision10):
+    assert type(places) is type(precision10) is int and 0 < places <= precision10
     D=10**precision10
     weights=gaussian_weights(t,length,D)
     center0=seed(weights,D)
@@ -574,14 +641,14 @@ def gaussian_bound(t, places, length, precision10):
     left,right=center0-h,center0+h
     assert left>D//2 and shoot(weights,D,left)[1]<0
     assert shoot(weights,D,right)[0]>0
-    tail=2*Q(27,100)**length
-    assert tail < Q(h,D)
-    return Q(left,D)-tail, Q(right,D)+tail
+    spectral_tail(t, length, Q(h,D))
+    # Orthogonal compression can only lower the largest eigenvalue.
+    return Q(left,D), Q(right+h,D)
 
 
 def gaussian_results():
-    a,b=gaussian_bound(Q(0),411,745,440)
-    c,d=gaussian_bound(Q(3,100),28,65,52)
+    a,b=gaussian_bound(Q(0),411,358,440)
+    c,d=gaussian_bound(Q(3,100),28,23,52)
     u,v=decimal_pair(a,b,399)
     assert Q(v)-Q(u) == Q(1,10**399)
     assert Q("0.57") < a < b < Q("0.58")
@@ -761,7 +828,10 @@ def bernstein(g, D):
 def bounds(old, new, scale):
     D = len(new[0][0])-1
     low, high = (1, 0), (0, 1)
-    for a, b, c in product((-1, 1), repeat=3):
+    # An unmarked transfer is constant on the cube.
+    marked=any(x is not None for x in old[1:]+new[1:])
+    corners=product((-1,1),repeat=3) if marked else [(1,1,1)]
+    for a,b,c in corners:
         if a > b:  # symmetry in the two marks of the oldest table
             continue
         signs = (1, c, b, b*c, a, a*c, a*b, a*b*c)
@@ -818,6 +888,21 @@ def uniform_cost(theta, order=20):
             + t[order]*theta**order * (24*theta)/((order+1)*(1-24*theta)))
 
 
+def short_tilt_bound(theta, pref, r, a, r0, r1):
+    # Remove the two terminal densities. Bound m**(N-2) as a whole.
+    assert theta == Q(1, 28) and r == Q(21, 50)
+    assert all(type(x) is Q for x in (theta, pref, r, a, r0, r1))
+    assert pref > 0 and 0 < r0 <= r*a and r1 > 0
+    log_m = r*a-r0
+    shorter = pref/(1+2*theta)**2
+    rate = (r0+r*r1)/(1+r)
+    assert rate > Q('0.0003545708929')
+    # Raising the desired prefactor inequality to power 71 is exact.
+    lower_exp = sum((100*log_m)**j/factorial(j) for j in range(9))
+    assert shorter**21 < Q('1.32625')**71 * lower_exp
+    return shorter, log_m, rate
+
+
 def uniform_rare(theta, ell, u, p12, q12):
     # P_N >= p12 ell^(N-12). Q_N <= (1+2theta)^2 q12 u^(N-14).
     pref=(1+2*theta)**2*(q12/p12)*ell**12/u**14
@@ -834,9 +919,18 @@ def uniform_rare(theta, ell, u, p12, q12):
     r0=s*a-log_range(total)[1]
     r1=log_range(ell/u)[0]-a
     assert min(r0,r1)>Q("0.000354")
+    short_tilt_bound(theta, pref, s, a, r0, r1)
     return dict(ratio_prefactor_upper=decimal_pair(pref,pref,10)[1],
                 rarity_exponent_lower=decimal_pair(r0,r0,12)[0],
                 lost_mass_exponent_lower=decimal_pair(r1,r1,12)[0])
+
+
+def reported_uniform_interval(lo, hi):
+    # Outward rounding can add nearly two last-place units to a width.
+    assert type(lo) is type(hi) is Q and 0 < lo <= hi < 1
+    endpoints = decimal_pair(lo, hi, 12)
+    assert Q(endpoints[1])-Q(endpoints[0]) <= Q(1, 10**6)
+    return endpoints
 
 
 def three_sites():
@@ -850,11 +944,38 @@ def three_sites():
     assert bound<Q("0.217015") and gap>Q("0.002020")
     assert cost<Q("0.0018391845") and upper_q<Q("0.6200382549")
     rare=uniform_rare(theta, orig_lo, upper_q, p12, q12)
-    return dict(**rare,lambda_uniform_K2=decimal_pair(orig_lo,orig_hi,12),
+    return dict(**rare,lambda_uniform_K2=reported_uniform_interval(orig_lo,orig_hi),
                 tilted=decimal_pair(low_q,upper_q,12),
                 cost_upper=decimal_pair(cost,cost,12)[1],
                 mu_upper=decimal_pair(bound,bound,12)[1],
                 gap_lower=decimal_pair(gap,gap,12)[0])
+
+
+def two_end_bound(s, alpha_lower, trace):
+    # The crossing of z**s with (1+2**s)/2 lies above a.
+    assert type(s) is type(alpha_lower) is Q and s == Q('0.495272')
+    a = Q(291, 200)
+    assert Q(99, 200) < s < Q(62, 125)
+    assert Q(1409, 1000)**200 < 2**99
+    assert a**62 < Q(2409, 2000)**125
+    # Secant majorant of s*z**(s-1) on [a,2].
+    left, right = Q(411, 1000), Q(351, 1000)
+    assert s < Q(1, 2) and s*s < a*left**2 and s*s < 2*right**2
+    excess = (3*left+right)*(2-a)**3/12
+    scale = int(trace['scale'])
+    h_min = Q(int(trace['minimum']), scale)
+    h_max = Q(int(trace['maximum']), scale)
+    upper = Q(trace['upper_multiplier'])
+    assert 0 < h_min <= h_max <= 1 and upper >= 1
+    rate = s*alpha_lower - log_range(upper)[1]
+    target = Q('0.004652105773')
+    assert rate > target
+    # N >= 6. Outside the compact interval, h=8 and 1+2g <= 2.
+    pref = (h_max*(1+2*excess)+16*Q(2,10**15))/(upper*h_min*(1-Q(4,25)**6))
+    assert pref < Q('1.55')
+    # N=3,4,5 use overlap <= 1 and exp(-x) >= 1-x.
+    assert Q('1.55')*(1-5*target) > 1
+    return excess, pref, rate
 
 
 def crossover(alpha,states,routes,rewards,maps,elev):
@@ -882,6 +1003,8 @@ def crossover(alpha,states,routes,rewards,maps,elev):
     assert 0<p0-step<p0<p0+step<1
     assert Q("0.0046521057")<lo<=hi<Q("0.0046521090")
     assert 0<prefactor<7
+    assert (1,1,1,1) in states
+    two_end_bound(p0, alpha[0], central_upper_test)
 
     # Convexity bounds the mean logarithmic count in the size-biased law.
     delta=Q(11,10**6)

@@ -69,7 +69,7 @@ $$
  =[x^m]\frac{xA_x(z,x)}{1-A(z,x)} .
 $$
 
-For real $s\ge0$ let $R$ be the radius for $\sum_m Z_{ml}(s)x^m$. Then $2^{-sl}\le R\le1$. For large $m$ the no-success weight and $a_m$ are at most $(1-c)^m Z_{ml}(s)$ and $(1-c)^{m-1} Z_{ml}(s)$ respectively. Both extend beyond $R$. Positivity forces $A(s,R)=1$. A smaller value gives convergence past $R$ and a larger one gives a pole before $R$. The root is simple and unique on its circle by $a_1(s)>0$.
+For real $s\ge0$ let $R$ be the radius for $\sum_m Z_{ml}(s)x^m$. Then $2^{-sl}\le R\le1$. For large $m$ the no-success weight and $a_m$ are at most $(1-c)^m Z_{ml}(s)$ and $(1-c)^{m-1} Z_{ml}(s)$ respectively. Both extend beyond $R$. Positivity forces $A(s,R)=1$. A smaller value gives convergence past $R$ and a larger one gives a pole before $R$. The root is simple and unique on its circle by $a_1(s)>0$. Indeed equality in the triangle inequality at a point with $A=1$ forces each nonzero summand, including the first, to have phase one.
 
 Since $1\le V_d\le2^{dl}$, the radius gap persists locally for complex parameters. The zero $R(z)$ is analytic. Subtracting $(1-x/R(z))^{-1}$ leaves a function analytic on a common larger disk. Thus $Z_{ml}(z)=R(z)^{-m}+O(\rho^{-m})$ for some $\rho>|R(z)|$ locally.
 
@@ -91,7 +91,7 @@ On the protected-zero slice use $J_0$ for all unspecified entries. Each consecut
 * An agreeing first pair of strength one and a simple last pair give two.
 * Outer agreements of strengths one and three together with a bridge of strength two give three. In increasing order the bridge rewards only $11$ on the middle pair using $J_2$. In decreasing order it penalizes only $01$ using $J_2$.
 
-The two outer bits force each pair to align. A single prescribed preference dominates the other $K$ background terms. When two preferences compete, the stronger gain exceeds the weaker by at least $(K+1)w-w=Kw$, since the two baseline entries can differ by $w$. This dominates the remaining $K-1$ terms. In the last construction precisely $0000,1100,1111$ survive.
+In the third construction the two outer bits force the respective pairs to align. In the first two constructions every simple pair forces both its bits to zero. In the second construction the other pair aligns in either orientation. A single prescribed preference dominates the other $K$ background terms. When two preferences compete, the stronger gain exceeds the weaker by at least $(K+1)w-w=Kw$, since the two baseline entries can differ by $w$. This dominates the remaining $K-1$ terms. In the last construction precisely $0000,1100,1111$ survive.
 
 Normalize the measures giving the coefficients $a_d(s)$ by multiplying by $R(s)^d$. They sum to one. For length $D$ in grid steps and reward $Y=\log V_D$ under this law, implicit differentiation gives
 
@@ -121,43 +121,121 @@ $$
 \sqrt N E_{s_*}[e^{-uT_N}\mathbf1_{T_N\ge0}]\to\frac{1}{u\sqrt{2\pi v}} .
 $$
 
-Partition into half-open intervals of length $h$, sandwich the weights at interval endpoints and apply the local limit above. The scaled probabilities are bounded uniformly by a constant depending on $h$. A geometric majorant permits summation, then let $h$ decrease to zero. The same calculation applies to $-T_N>0$. The common change-of-measure factor is $Z_N(s_*)/Z_N(1)^{s_*}\sim e^{-NI}$. Take $u=s_*$ on the first half-line and $u=1-s_*$ on the second. This proves the two formulas.
+Partition into half-open intervals of length $h$, sandwich the weights at interval endpoints and apply the local limit above. The scaled probabilities are bounded uniformly by a constant depending on $h$. A geometric majorant permits summation, then let $h$ decrease to zero. The same calculation applies to $-T_N>0$. A single atom has mass $o(N^{-1/2})$ uniformly by enclosing it in a fixed interval and then shrinking the interval. This justifies either choice of endpoint at zero. The common change-of-measure factor is $Z_N(s_*)/Z_N(1)^{s_*}\sim e^{-NI}$. Take $u=s_*$ on the first half-line and $u=1-s_*$ on the second. This proves the two formulas.
 
-## 5. A direct finite argument for every fixed neighborhood size
+## 5. A direct bound with a shorter block
 
-Here is a second proof of exponential separation that needs neither a local limit theorem nor a numerical calculation. Use the notation of the first section. Put $L=4K+1$, $b=\lfloor N/L\rfloor$, $R=L\,2^{K+1}$, $p=2/R!$ and $\rho=(1+\sqrt2)/\sqrt6$. Then
-
-$$
- O_N=\mathbb E\min(1,M_N/\mathbb E M_N)
- \le [1-p(1-\rho^2)]^{b/2},
-$$
+The following bound is independent of the pressure analysis. Here $K$ may vary with $N$. Put
 
 $$
- \log\mathbb E M_N-\mathbb E\log M_N
- \ge b p \log(3/(2\sqrt2)).
+ L=3K+2,\quad b=\lfloor N/L\rfloor,\quad
+ \rho=\frac{1+\sqrt2}{\sqrt6},\quad e=3K(2^{K+1}-2),\quad
+ p=2^{-e}\begin{cases}313/6930&K=1,\\1063/83160&K\ge2.\end{cases}
 $$
 
-Split table starts into $b$ disjoint blocks of length $L$, ignoring any remainder. For one block relabel its starts $0,\ldots,4K$. Mark bits $2K,3K$ free and the other bits of $[K,4K]$ protected. Every table seeing a protected or free bit is in this block. A table seeing either free bit sees only free or protected bits. Exactly one table, with start $2K$, sees both free bits.
-
-Fix two of the $R!$ equally likely strict orderings of all entries in this block. Give higher rank to entries containing fewer protected ones. This forces every protected bit to zero at a peak for either ordering. In the slice where all protected bits are zero there are $2K$ tables seeing exactly one free bit, each with a pair of entries. Place each pair in its own disjoint rank interval, the zero choice higher. Place these intervals between the lower two and upper two values of the shared table on this slice. All other ties in the prescription are resolved by the same deterministic ordering. The two full rankings differ only by exchanging labels $10$ and $11$ on the shared table. In descending order the four labels are
+**Claim.** For $O_N=\mathbb E\min(1,M_N/\mathbb E M_N)$ and $z=1-p+p\rho^2$,
 
 $$
- (00,10,11,01)\qquad\text{or}\qquad(00,11,10,01).
+ O_N^2\le\min\left\{z^b,\frac{24[z^{b+1}-(1-p)^{b+1}]}{(b+1)p\rho^2}\right\},
 $$
 
-If $v_1>v_2>v_3>v_4$ are the four values, the total singleton bias $a+d$ is smaller than $v_2-v_3$ by disjointness. The first ordering has a single peak on the two free bits. The second has exactly two. To see this, any drop from the upper two to the lower two dominates the sum of all single-bit biases, since the corresponding real intervals are disjoint and lie strictly inside this drop. The singleton biases all prefer zero. For the first order the word $10$ also improves toward $00$. For the second order both aligned words are stable. The remaining comparisons outside the protected region cannot see the free bits.
-
-Call a block active if either ranking occurs. Reveal the sorted values in each block and the ranking except for the single hidden choice between the two complete permutations in each active block. Also reveal all unused tables. The number $H$ of active blocks has the binomial law with parameters $b,p$. Conditional on this information, the unseen choices are independent fair coins. Define $C$ by fixing the active intervals $[K,4K]$ to zero and counting solutions of the remaining exterior comparisons. These tests cannot see a free bit or the swapped entries. Maximization with those intervals fixed ensures $C>0$. Every active block contributes a factor of 1 or 2, so $M_N=C2^J$ for a revealed positive integer $C$ and $J$ conditionally binomial with parameters $H,1/2$. In particular $M_N$ is divisible by $2^J$ with $J$ marginally binomial with parameters $b,p/2$.
-
-Denote the revealed information by $\mathcal F$. Then
-
 $$
- \mathbb E[\sqrt{M_N}\mid\mathcal F]
- =\rho^H\sqrt{\mathbb E[M_N\mid\mathcal F]} .
+ \log\mathbb E M_N-\mathbb E\log M_N\ge
+ bp\left(\log(4/3)-\frac{\log 2}3\right),\qquad
+ \operatorname{Var}(\log M_N)\ge\frac{2bp}9(\log2)^2.
 $$
 
-Cauchy–Schwarz and $\min(1,x)\le\sqrt{x}$ give the first bound. Conditional Jensen gaps add $H\log(3/(2\sqrt2))$, and the outer Jensen gap is nonnegative. This proves the second bound. If no block fits, both statements are trivial. The constants are deliberately small but independent of the table law.
+In fact, $2^J$ divides $M_N$ for a random variable $J$ with law $\operatorname{Bin}(b,p/3)$ on the same probability space. The proof imposes partial orders in place of two complete rankings. When $b=0$ take $J=0$.
+
+### Protected sites
+
+Split table starts into disjoint blocks of length $L$. Relabel starts in a block $0,\ldots,3K+1$, leave sites $2K,2K+1$ free and protect the remaining $2K$ sites of $[K,3K+1]$. Every table seeing this interval starts in this block. Every table meeting the free pair sees only this interval. Starts $K,2K+1$ see one free site each and $K+1,\ldots,2K$ see both. A window wrapping when $N=L$ reaches at most the first $K$ exterior sites.
+
+Choose a binary target on the protected sites. In each table freeze its other inputs and index the resulting subcube by the set $D$ of disagreements on its $m$ protected inputs. Require every nonempty $D$ to improve strictly upon removal of its first element in the block order. The first global disagreement then has an improving flip in every incident table. At the target every protected flip loses.
+
+This order is a rooted tree with root the empty set. The subtrees of its children are indexed by the largest disagreement $j$ and have the same construction on $j-1$ inputs. The root receives the maximum and the relative rankings within the child subtrees are independent. The probability is $h_0=1$ and $h_m=2^{-m}\prod_{j=0}^{m-1}h_j=2^{-(2^m-1)}$. Ranking and sorted values are independent.
+
+There are $2^{K+1-m}$ such subcubes per table. From either end of the block the first $K$ tables have $m=1,\ldots,K$. The two singleton tables have $m=K$ and the $K$ shared tables have $m=K-1$. Thus $\sum_{\rm tables}2^{K+1-m}=2^{K+2}+4K$. Different targets give disjoint events, since some subcube would require two distinct maxima. Allowing all $2^{2K}$ targets, the negative base-two logarithm of success probability is $(3K+2)2^{K+1}-(2^{K+2}+4K)-2K=e$.
+
+### A hidden choice in the two free sites
+
+Write $F$ for the entry cdf and $D_0=F^{2^{K-1}}$. Conditional on tree success and its target, the independent roots in a shared table have cdf $D_0$ and in a singleton table have cdf $D_0^2$. Applying $D_0$ turns these into uniforms and maxima of two uniforms respectively. We use this fact only for ordering. All sums use the original units.
+
+Order the four roots of one specified shared table as $w_1<\cdots<w_4$, and let $t_i$ be the sum of the other shared roots at the same free address. Put $W_i=w_i+t_i$. For $K\ge2$ the $t_i$ are iid atomless conditional on the $w_i$ and singleton roots. Define $A=\{\min(t_3,t_4)>\max(t_1,t_2)\}\subset B=\{t_4>\max(t_1,t_2)\}$, of respective probabilities $a_K=1/6,b_K=1/3$. At $K=1$ put $t_i=0$ and take both events to be certain.
+
+Let $E_0,E_1$ require all four singleton roots to lie in $(w_2,w_3)$ or $(w_2,w_4)$ respectively. The densities of the corresponding pairs of uniform order statistics give
+
+$$
+ \Pr(E_0)=24\int_0^1\int_0^b a(1-b)(b^2-a^2)^4\,da\,db=1/55,\qquad
+ \Pr(E_1)=24\int_0^1\int_0^b a(b-a)(b^2-a^2)^4\,da\,db=437/3465.
+$$
+
+For each free address collect the $K$ shared subcubes with all their entries as a tuple. Reveal the four tuples as an unordered set, also revealing the target and all other tables in the block. Permuting the addresses synchronously preserves both the tree event and the law. The indices defined by the distinguished root are known and the 24 assignments to addresses are uniform. Orient the two free bits so that the singleton biases favor 1.
+
+* On $E_0\cap A$ accept all 24 assignments. The two largest sums exceed either remaining sum by at least $w_3-w_2$, more than each singleton bias. Opposite top addresses give two peaks and adjacent ones give one. The former occupy eight assignments.
+* On $(E_1\cap B)\setminus(E_0\cap A)$, write $W_{(j)}$ in increasing order. Then $W_{(4)}-W_{(2)}\ge W_4-\max(W_1,W_2)\ge w_4-w_2$, more than either bias. Accept two assignments placing the largest and second largest at $00,11$ respectively. The gap stabilizes $00$ and the biases help $11$. Also accept four assignments placing the largest at $11$ and second largest at either neighbor. Here $11$ beats its neighbors and $00$ improves toward the runner-up. These give one peak.
+
+In both cases the conditional probability of two peaks is $1/3$. A block is active upon tree success and acceptance. Thus its probability is $2^{-e}(3a_K/(4\cdot55)+437b_K/(4\cdot3465))=p$. Reveal the acceptance status and the inactive blocks and leftover tables in full, keeping the accepted permutation hidden in each active block. Denote all revealed information by $\mathcal F$. Active choices are conditionally independent because the blocks use disjoint table starts.
+
+Fix active protected bits at their targets. Exterior comparisons cannot see the free pairs or the hidden tuples. The number $C$ of exterior solutions is measurable under $\mathcal F$ and positive by maximization with the active intervals fixed. Hence
+
+$$
+ H\sim\operatorname{Bin}(b,p),\quad J\mid\mathcal F\sim\operatorname{Bin}(H,1/3),\quad
+ M_N=C2^J,\quad J\sim\operatorname{Bin}(b,p/3)
+$$
+
+where $H$ counts active blocks. The log bounds follow from conditional Jensen and total variance. Also $\mathbb E[\sqrt{M_N}\mid\mathcal F]=\rho^H\sqrt{\mathbb E[M_N\mid\mathcal F]}$. Using $\min(1,x)\le\sqrt x$ and Cauchy-Schwarz gives $O_N^2\le z^b$.
+
+### Optimizing the conditional law
+
+Let $\pi_h=\Pr(H=h)$, $c_{hj}=(4/3)^h2^{-j}$ and $X=\mathbb E[M_N\mid\mathcal F]/\mathbb E M_N$. For $x\ge0$ define
+
+$$
+ f_h(x)=\mathbb E_{J\sim\operatorname{Bin}(h,1/3)}\min(1,x/c_{hJ})
+       =\mathbb E_{Z\sim\operatorname{Bin}(h,1/2)}\min(x,c_{hZ}).
+$$
+
+Divide the first mass at $j$ by $c_{hj}$ to obtain the second one. Now $O_N=\mathbb E f_H(X)$ and $\mathbb E X=1$. Concavity conditional on $H$ gives $O_N\le V$ where
+
+$$
+ V=\max_{\substack{x_h\ge0\\\sum_h\pi_h x_h=1}}\sum_h\pi_h f_h(x_h)
+ =\min_{0\le t\le1}\left[t+\sum_h\pi_h\max_{x\in\{0,c_{h0},\ldots,c_{hh}\}}(f_h(x)-tx)\right].
+$$
+
+Indeed, allocate the unit budget in decreasing order of the segment slopes $\Pr(Z\le j)$ for segments ending at $c_{hj}$, paying $\pi_h$ times the segment length. All slope-one segments cost $(1-p/3)^b\le1$ in total. The total cost up to all final breakpoints is $\mathbb E(4/3)^H\ge1$. Interpolating on tied last slopes permits a positive allocation on every positive-mass index. Its last price attains the dual upper bound by maximizing each $f_h(x)-tx$. With arbitrary positive real $C=x_H(3/4)^H$ the optimum is attained in this abstract model. The next subsection proves a strict gap for actual NK counts. In particular one cannot simply set all $x_h=1$. At $b=2,p=1/2$ this gives $125/144$, while $(1,19/18,8/9)$ attains $7/8$ at price $1/2$.
+
+Set $k=2^{-1/2},q=\sqrt2-1$, $Y\sim\operatorname{Bin}(h,q)$ and $B_h=\max_{0\le j\le h}\mathbb E k^{|Y-j|}$ over integers. Tilting the mass by $2^{J/2}$ gives $f_h(x)/\sqrt{x}=\rho^h\mathbb E k^{|Y-a|}$ for $a=\log_2((4/3)^h/x)$ and $x>0$. Between successive integers the expression is convex in $a$, and outside $[0,h]$ moving toward that interval increases it. Thus $V^2\le\mathbb E[\rho^{2H}B_H^2]$ by Cauchy-Schwarz.
+
+For $h\le23$ use $B_h\le1$. Otherwise put $j=\lfloor(h+1)q\rfloor$ and $u=j/h$. This is a mode by binomial ratios. We have $0.389<u<0.433$ and $u(1-u)>0.237$. The mass at $j$ is largest over success parameters at $u$. Let $d_n=n!e^n/n^{n+1/2}$ for $n\ge1$. Expanding the logarithm,
+
+$$
+ 0<\log(d_n/d_{n+1})=\sum_{r\ge1}\frac{(2n+1)^{-2r}}{2r+1}
+ \le\frac1{12n(n+1)}.
+$$
+
+Thus $d_n$ decreases and $d_n\ge e^{11/12}>5/2$ by a positive Taylor sum through degree six. The modal mass is at most $d_h/(d_jd_{h-j}\sqrt{hu(1-u)})<2/(5\sqrt{0.237h})$. The geometric kernel sums to $3+2\sqrt2$, whose square is below 34. Hence $B_h^2<34\cdot4/(25\cdot0.237h)<24/(h+1)$ for $h\ge24$. Integrating $\mathbb E[\rho^{2H}t^H]=(1-p+p\rho^2t)^b$ on $[0,1]$ proves the remaining bound.
+
+In particular $O_N=O(z^{b/2}/\sqrt{bp})$ when $bp\to\infty$. This sufficient condition for separation does not extend the fixed-$K$ local limit theorem to growing $K$.
+
+### Why actual NK counts cannot attain the abstract optimum
+
+Write $\mu=\mathbb E M_N$ and $m=2^{K+1}$. For every finite $N>K\ge1$,
+
+$$
+ \boxed{\displaystyle V-O_N\ \ge
+ (1-1/\mu)\,3^{-b}\,2^{-N(m-2)}>0.}
+$$
+
+First, $\mu>1$. With probability $\binom{m}{2}^{-N}$ the two largest entries of each table are the all-zero and all-one addresses, in either order. Both constant words are then strict peaks since $K+1\ge2$, and every landscape has at least one peak almost surely. This gives the explicit substitute $1-1/\mu\ge 1/(1+{\binom{m}{2}}^N)$, where the power is on the binomial coefficient.
+
+Choose an optimal dual price $t$. If $b\ge1$, the slope-one segments cost $(1-p/3)^b<1$. All smaller slopes have the form $\Pr(\operatorname{Bin}(h,1/2)\le j)$ with $j<h\le b$, at most $1-2^{-b}$. Thus the last filled slope gives $1-t\ge2^{-b}$. If $b=0$, choose $t=0$.
+
+To lower-bound $\Pr(H=0,M_N=1)$, choose any global target word and order sites by their ordinary integer labels, also inside windows that cross the cyclic seam. In each table, on its full address cube, require improvement upon removal of the first disagreement with this target. The tree calculation above gives probability $2^{-(m-1)}$ per table. The earliest global disagreement can always be corrected by one strictly improving flip. The target itself is a peak, so these events for different target words are disjoint. Their union has probability $2^{-N(m-2)}$.
+
+In each complete block require that one of its two singleton tables has a larger maximum than the distinguished shared table. Conditional on the target and the tree constraints, each table's sorted entries retain their original law. Thus the three maxima are iid and atomless. The new condition has probability $2/3$ per block and is independent between blocks. If a block passed the protected-site tree test, its protected target would have to agree with the actual peak. Its singleton and distinguished shared roots would then include the corresponding table maxima. The new condition rules out $E_1$ and hence $E_0$. It follows that $H=0$ on the joint event, of probability $(2/3)^b2^{-N(m-2)}$.
+
+The pointwise dual slack $\max_{y\ge0}(f_H(y)-ty)+tX-f_H(X)$ is nonnegative and has expectation $V-O_N$. On the joint event $H=0$ and $X=1/\mu$ since $J=0$ and the exterior count is revealed. The slack equals $(1-t)(1-1/\mu)$. Multiplying the bounds proves the claim. No measurability of the joint event with respect to $\mathcal F$ is needed. The strict finite gap leaves asymptotic sharpness open.
 
 ## Scope and comparison
 
-The argument uses a fixed positive interaction range and an atomless table law. At $K=0$ there is almost surely only one peak. Growing $K$, ties and arbitrary interaction graphs are outside the result. Tilting and local limits follow a standard strategy, see [Chaganty and Sethuraman](https://doi.org/10.1214/aop/1176989136) and [Chi](https://doi.org/10.1214/105051607000000023). The model-specific steps are the conditional insertion bound, the cyclic normalization for all lengths and the nonarithmetic support. This AI-assisted proof does not assert bibliographic priority or formal verification.
+The arguments in Sections 1–4 use a fixed positive interaction range and an atomless table law. At $K=0$ there is almost surely only one peak. The local limit theorem and the two asymptotic equivalents require fixed $K$. The separate bound in Section 5 permits $K$ to grow and implies separation when $\lfloor N/(3K+2)\rfloor p\to\infty$. The [logarithmic transition preprint](https://doi.org/10.83249/14g9-5p56) gives a different, stronger asymptotic range. Ties and arbitrary interaction graphs are outside the present result. Tilting and local limits follow a standard strategy, see [Chaganty and Sethuraman](https://doi.org/10.1214/aop/1176989136) and [Chi](https://doi.org/10.1214/105051607000000023). The model-specific steps are the conditional insertion bound, the cyclic normalization for all lengths and the nonarithmetic support. The strict dual-slack argument was suggested during a separate OpenResearch review. We use independent within-table rankings to make the gap explicit. This AI-assisted proof does not assert bibliographic priority or formal verification.
